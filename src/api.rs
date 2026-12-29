@@ -1594,6 +1594,7 @@ impl AudioClient {
         }
         let masks = make_channelmasks(wave_fmt.get_nchannels() as usize);
         for mask in masks {
+            let mask = *mask;
             debug!("Repeating query with channel mask: {mask:#010b}");
             wave_fmt.wave_fmt.dwChannelMask = mask;
             if self.is_supported(&wave_fmt, ShareMode::Exclusive).is_ok() {

@@ -91,7 +91,7 @@ fn channel_masks_are_consistent() {
     // Above the 18 defined positions there is nothing left to assign, so the only
     // option is the zero mask.
     for channels in 19..=32 {
-        assert_eq!(make_channelmasks(channels), vec![0]);
+        assert_eq!(make_channelmasks(channels), [0]);
         assert_eq!(make_simple_channelmask(channels), 0);
     }
 }

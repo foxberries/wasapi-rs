@@ -436,7 +436,19 @@ impl From<WAVEFORMATEXTENSIBLE> for WaveFormat {
     }
 }
 
-/// Return a vector with suggested channel masks for the given number of channels.
+// The simple mask paired with a zero mask, for 9 up to 18 channels,
+// where there is no named layout to try before it.
+const SIMPLE_CHANNELMASKS: [[u32; 2]; 19] = {
+    let mut masks = [[0u32; 2]; 19];
+    let mut channels = 0;
+    while channels < 19 {
+        masks[channels] = [(1 << channels) - 1, 0];
+        channels += 1;
+    }
+    masks
+};
+
+/// Return a slice with suggested channel masks for the given number of channels.
 ///
 /// Channel masks are one of the more awkward corners of Wasapi.
 /// A mask is meant to describe where the channels are supposed to end up,
@@ -492,43 +504,44 @@ impl From<WAVEFORMATEXTENSIBLE> for WaveFormat {
 /// // highest of the three, and its sample is the last one of a frame.
 /// assert_eq!(mask.count_ones(), 3);
 /// ```
-pub fn make_channelmasks(channels: usize) -> Vec<u32> {
+pub const fn make_channelmasks(channels: usize) -> &'static [u32] {
+    // bit arithmetic is equivalent to make_simple_channelmask(channels)
     match channels {
-        1 => vec![KSAUDIO_SPEAKER_MONO, make_simple_channelmask(channels), 0],
-        2 => vec![KSAUDIO_SPEAKER_STEREO, 0],
-        3 => vec![CUSTOM_SPEAKER_2POINT1, make_simple_channelmask(channels), 0],
-        4 => vec![
+        1 => &[KSAUDIO_SPEAKER_MONO, (1 << 1) - 1, 0],
+        2 => &[KSAUDIO_SPEAKER_STEREO, 0],
+        3 => &[CUSTOM_SPEAKER_2POINT1, (1 << 3) - 1, 0],
+        4 => &[
             KSAUDIO_SPEAKER_QUAD,
             KSAUDIO_SPEAKER_SURROUND,
-            make_simple_channelmask(channels),
+            (1 << 4) - 1,
             0,
         ],
-        5 => vec![
+        5 => &[
             CUSTOM_SPEAKER_4POINT1,
             CUSTOM_SPEAKER_4POINT1_SURROUND,
-            make_simple_channelmask(channels),
+            (1 << 5) - 1,
             0,
         ],
-        6 => vec![
+        6 => &[
             KSAUDIO_SPEAKER_5POINT1_SURROUND,
             KSAUDIO_SPEAKER_5POINT1,
-            make_simple_channelmask(channels),
+            (1 << 6) - 1,
             0,
         ],
-        7 => vec![
+        7 => &[
             CUSTOM_SPEAKER_6POINT1_SURROUND,
             CUSTOM_SPEAKER_6POINT1,
-            make_simple_channelmask(channels),
+            (1 << 7) - 1,
             0,
         ],
-        8 => vec![
+        8 => &[
             KSAUDIO_SPEAKER_7POINT1_SURROUND,
             KSAUDIO_SPEAKER_7POINT1,
-            make_simple_channelmask(channels),
+            (1 << 8) - 1,
             0,
         ],
-        9..=18 => vec![make_simple_channelmask(channels), 0],
-        _ => vec![0],
+        9..=18 => &SIMPLE_CHANNELMASKS[channels],
+        _ => &[0],
     }
 }
 
